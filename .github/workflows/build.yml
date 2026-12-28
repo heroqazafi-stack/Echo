@@ -1,0 +1,33 @@
+name: Build Echo JAR
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Extract source
+        run: |
+          mkdir source
+          unzip -q *.zip -d source
+          find source -name gradlew
+
+      - name: Build
+        run: |
+          cd source/Echo-1.4.5-SourcedByLorex
+          chmod +x gradlew
+          ./gradlew --no-daemon build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Echo-Mobile-JAR
+          path: source/**/build/libs/*.jar
